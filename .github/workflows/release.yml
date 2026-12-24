@@ -1,0 +1,62 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (e.g. v1.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & publish release
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Build executable
+        run: python -m PyInstaller --clean --noconfirm SORDTRACER.spec
+
+      - name: Generate SHA-256 checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash dist/SORDTRACER.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  SORDTRACER.exe" | Out-File -Encoding ascii dist/SORDTRACER.exe.sha256
+          Get-Content dist/SORDTRACER.exe.sha256
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          $notes = "See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for details."
+          if (gh release view $env:TAG 2>$null) {
+            gh release upload $env:TAG dist/SORDTRACER.exe dist/SORDTRACER.exe.sha256 --clobber
+          } else {
+            gh release create $env:TAG dist/SORDTRACER.exe dist/SORDTRACER.exe.sha256 `
+              --title "SORDTRACER $env:TAG" --notes $notes --verify-tag
+          }

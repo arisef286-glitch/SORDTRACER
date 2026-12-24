@@ -1,0 +1,7 @@
+# Normalize text files to LF in the repository (works on Windows and in CI)
+* text=auto eol=lf
+
+# Binary files
+*.exe binary
+*.png binary
+*.ico binary

@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    name: Test & build (Windows)
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Compile check
+        run: python -m py_compile main.py frontend.py
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Build executable
+        run: python -m PyInstaller --clean --noconfirm SORDTRACER.spec
+
+      - name: Smoke-test executable launch
+        shell: pwsh
+        run: |
+          $proc = Start-Process -FilePath "dist/SORDTRACER.exe" -PassThru
+          $deadline = (Get-Date).AddSeconds(45)
+          $window = $null
+          while ((Get-Date) -lt $deadline) {
+            Start-Sleep -Seconds 1
+            $window = Get-Process -ErrorAction SilentlyContinue |
+              Where-Object { $_.MainWindowTitle -like "*SORDTRACER*" } |
+              Select-Object -First 1
+            if ($window) { break }
+          }
+          if (-not $window) {
+            Get-Process SORDTRACER -ErrorAction SilentlyContinue | Stop-Process -Force
+            throw "SORDTRACER.exe did not open a window within 45 seconds."
+          }
+          if (-not $window.Responding) {
+            Get-Process SORDTRACER -ErrorAction SilentlyContinue | Stop-Process -Force
+            throw "SORDTRACER.exe window is not responding."
+          }
+          Write-Host "Window opened: $($window.MainWindowTitle)"
+          Get-Process SORDTRACER -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep -Seconds 1
+
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SORDTRACER-windows-x64
+          path: dist/SORDTRACER.exe
+          if-no-files-found: error

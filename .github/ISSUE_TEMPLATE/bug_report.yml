@@ -1,0 +1,48 @@
+name: Bug report
+description: Report something that is not working as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please never include anyone's private phone number.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open SORDTRACER.exe
+        2. Enter +91...
+        3. Click SCAN
+        4. See error
+    validations:
+      required: true
+  - type: dropdown
+    id: version
+    attributes:
+      label: How are you running SORDTRACER?
+      options:
+        - Prebuilt SORDTRACER.exe
+        - Windows release from GitHub Releases
+        - Python source (python frontend.py)
+        - Python source (python main.py)
+    validations:
+      required: true
+  - type: input
+    id: windows-version
+    attributes:
+      label: Windows version
+      placeholder: e.g. Windows 11 24H2
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error message or screenshot
+      description: Paste any error banner text or attach a screenshot.
+      render: text
