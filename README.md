@@ -27,16 +27,19 @@ accounts, no network requests, and no data ever leaves your machine.
 
 **Windows 10/11 (64-bit) — portable, no installation, no Python required.**
 
-- **[Download SORDTRACER.exe](https://github.com/arisef286-glitch/SORDTRACER/raw/main/dist/SORDTRACER.exe)** — straight from this repository
-- **[Latest release](https://github.com/arisef286-glitch/SORDTRACER/releases/latest)** — includes `SORDTRACER.exe` and its SHA-256 checksum
+- **[Download SORDTRACER.exe](https://github.com/arisef286-glitch/SORDTRACER/releases/latest/download/SORDTRACER.exe)** — from the latest release
+- **[Latest release](https://github.com/arisef286-glitch/SORDTRACER/releases/latest)** — includes `SORDTRACER.exe` and `SORDTRACER.exe.sha256`
+- **[`dist/SORDTRACER.exe`](dist/SORDTRACER.exe)** — copy checked into this repository
 
 Double-click `SORDTRACER.exe`, enter a number in international format (for example
 `+919876543210`), and press **Enter** or click **SCAN**.
 
 > [!NOTE]
 > The executable is unsigned, so Windows SmartScreen may show a "Windows protected your PC"
-> prompt the first time. Click **More info → Run anyway**. You can verify the download with
-> the SHA-256 hash published on the [Releases](https://github.com/arisef286-glitch/SORDTRACER/releases) page.
+> prompt the first time. Click **More info → Run anyway**. You can verify the release download
+> with the SHA-256 checksum published on the [Releases](https://github.com/arisef286-glitch/SORDTRACER/releases) page.
+> The release EXE is built by GitHub Actions and the `dist/` copy is built locally from the
+> same source, so their hashes can differ slightly.
 
 ## ✨ Features
 
