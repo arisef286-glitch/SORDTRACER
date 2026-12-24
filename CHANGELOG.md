@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Tkinter desktop app (`frontend.py`) with an offline phone metadata grid
-- Core lookup API and CLI (`main.py`) powered by `phonenumbers` 9.0.39
+- Core lookup API and CLI (`main.py`) powered by `phonenumbers` 9.0.46
 - Portable single-file Windows executable (`dist/SORDTRACER.exe`) built with PyInstaller
 - Unit tests for lookup fields, parse errors, and CLI behavior
 - GitHub Actions CI (tests + build) and automated release workflow with SHA-256 checksum
